@@ -1,0 +1,29 @@
+# Large datasets (do not commit raw CSVs or processed data files)
+*.csv
+*.parquet
+*.zip
+data/raw/*
+!data/raw/.gitkeep
+data/processed/
+
+# Model artifacts
+models/*.pkl
+models/*.joblib
+models/*.bin
+models/*.model
+models/*.txt
+
+# Python & Jupyter
+__pycache__/
+*.py[cod]
+*$py.class
+.ipynb_checkpoints/
+.venv/
+venv/
+env/
+
+# IDE & OS
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
