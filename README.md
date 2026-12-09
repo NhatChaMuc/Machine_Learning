@@ -10,9 +10,34 @@ Phần lớn người dùng truy cập trang thương mại điện tử không 
 
 * **Đầu ra:** Top 20 sản phẩm gợi ý kèm điểm số và lý do gợi ý (ví dụ: *"Thường được xem cùng..."*).
 
-* **Chỉ số đánh giá chính:** `Recall@20` và `MRR@20` (hoặc `NDCG@20`), kèm độ bao phủ danh mục (Coverage) và độ trễ phản hồi (< 300 ms).
+* **Chỉ số đánh giá chính:** `Recall@20` và `MRR@20` (hoặc `NDCG@20`), kèm độ bao phủ danh mục (Coverage), tỷ lệ gợi ý sản phẩm mới/đuôi dài và độ trễ phản hồi (< 300 ms).
 
-## 2. Dataset sử dụng
+## 2. Kiến trúc hệ thống & Thuật toán sử dụng
+
+Do đặc thù thương mại điện tử có đa số khách vãng lai (71% khách chỉ có 1 sự kiện) và tập sản phẩm lớn (~235.000 sản phẩm), hệ thống áp dụng **kiến trúc gợi ý hai tầng (Two-stage Recommender System)** nhằm cân bằng giữa **độ phủ ứng viên**, **độ chính xác xếp hạng** và **tốc độ phản hồi thời gian thực (< 300 ms)**.
+
+### 2.1. Nhóm Baseline (Mốc đối chiếu không dùng ML)
+* **Recent Popularity (Phổ biến gần đây):** Gợi ý top sản phẩm được tương tác nhiều nhất trong cửa sổ 7 ngày gần nhất trước thời điểm phiên.
+* **Same-Category Popularity (Phổ biến cùng danh mục):** Gợi ý sản phẩm phổ biến thuộc cùng `categoryid` với sản phẩm khách vừa xem.
+
+### 2.2. Tầng 1: Truy xuất ứng viên (Candidate Retrieval — Top 50–100 sản phẩm)
+Mục tiêu của Tầng 1 là rút gọn từ ~235.000 sản phẩm xuống 50–100 ứng viên tiềm năng nhất trong vài mili-giây, tối ưu `Recall@K` (trần hiệu năng của toàn hệ thống):
+* **Weighted Co-visitation (Đồng xuất hiện có trọng số):** Tính mức độ đồng xuất hiện giữa các cặp sản phẩm trong cùng phiên lịch sử, có gán trọng số theo loại hành vi (`view < addtocart < transaction`) và độ gần về vị trí/thời gian trong phiên. Giúp sinh lý do gợi ý trực quan (*"Thường được xem cùng..."*).
+* **Item-KNN / Session-KNN (dùng ma trận thưa SciPy):**
+  * *Item-KNN:* Đo độ tương đồng (Cosine / BM25) giữa vector tương tác của các sản phẩm.
+  * *Session-KNN:* Tìm các phiên quá khứ có chuỗi hành vi tương đồng với phiên hiện tại (ưu tiên sự kiện gần nhất) để trích xuất sản phẩm tiếp theo.
+* **Item2Vec (Word2Vec trên phiên bằng `gensim`):** Xem mỗi phiên là một "câu" và mỗi `itemid` là một "từ" để học vector biểu diễn (embedding), giúp tìm các sản phẩm thay thế hoặc bổ sung có cùng ngữ cảnh dù ít đồng xuất hiện trực tiếp.
+* **Category / Content Fallback (Xử lý Cold-start):** Giải quyết ~9,5% sản phẩm mới chưa xuất hiện trong tập huấn luyện bằng cây danh mục (`category_tree.csv`) và thuộc tính sản phẩm tại thời điểm gần nhất.
+
+### 2.3. Tầng 2: Xếp hạng lại (Re-ranking — Top 20 sản phẩm)
+Mục tiêu của Tầng 2 là sắp xếp lại 50–100 ứng viên từ Tầng 1 để đưa sản phẩm đúng lên vị trí cao nhất, tối ưu `MRR@20` / `NDCG@20`:
+* **LightGBM Ranker (`LGBMRanker` với `objective="lambdarank"`):** Mô hình chính cho Tầng 2 (có thể đối chiếu với `LGBMClassifier`). Mô hình kết hợp đa nhóm đặc trưng:
+  * *Đặc trưng sản phẩm:* Độ phổ biến 7 ngày, tỷ lệ thêm giỏ, danh mục, tuổi sản phẩm.
+  * *Đặc trưng cặp (phiên – ứng viên):* Điểm co-visitation, độ tương đồng Item2Vec, trạng thái cùng danh mục.
+  * *Đặc trưng phiên:* Độ dài phiên, số lượng danh mục đã xem, đã có hành vi thêm giỏ hàng hay chưa.
+* *(Tùy chọn mở rộng)* **GRU4Rec nhỏ:** Mạng hồi quy (RNN/GRU) học trực tiếp chuỗi thứ tự sự kiện để so sánh với mô hình cây quyết định.
+
+## 3. Dataset sử dụng
 
 * **Tên dataset:** Retailrocket Recommender System Dataset (Phiên bản 2)
 
@@ -22,7 +47,7 @@ Phần lớn người dùng truy cập trang thương mại điện tử không 
 
 * **Lưu ý:** Không đưa các file dữ liệu lớn (`.csv`) lên Git. Vui lòng chạy script hoặc làm theo hướng dẫn trong thư mục `data/` để tải dữ liệu về máy cục bộ.
 
-## 3. Cấu trúc thư mục dự án
+## 4. Cấu trúc thư mục dự án
 
 ```
 ml12-session-recommendation/
@@ -47,7 +72,19 @@ ml12-session-recommendation/
 
 ```
 
-## 4. Hướng dẫn cài đặt và chạy dự án
+## 5. Hướng dẫn cài đặt và chạy dự án
+
+### Môi trường thực thi: Local vs Google Colab
+
+* **Chạy trên máy cá nhân (Local):**
+  * **Khả thi hoàn toàn** với máy **16 GB RAM** (không bắt buộc GPU) cho toàn bộ pipeline chính (Co-visitation, Item-KNN/Session-KNN, Item2Vec, LightGBM Ranker) và ứng dụng demo Streamlit.
+  * **Lưu ý tối ưu RAM khi chạy local:**
+    * Dùng `polars` hoặc đọc theo chunk (`chunksize`) khi xử lý `item_properties_part1/2.csv` (~987 MB giải nén), chỉ giữ các cột cần thiết (`timestamp`, `itemid`, `categoryid`, `available`).
+    * Biểu diễn ma trận đồng xuất hiện và KNN bằng `scipy.sparse`.
+    * Khi tạo tập huấn luyện Tầng 2 (LightGBM), lấy mẫu khoảng **50.000 phiên** và giữ **50 ứng viên/phiên** để tránh tràn RAM.
+* **Chạy trên Google Colab (Khuyến nghị khi train nặng hoặc đồng bộ nhóm):**
+  * Nên dùng **Google Colab** (hoặc Kaggle Notebook) nếu muốn: (1) huấn luyện trên toàn bộ tập ứng viên không lấy mẫu, (2) thử nghiệm mô hình Deep Learning tùy chọn **GRU4Rec** (cần GPU T4 miễn phí), hoặc (3) đảm bảo môi trường chạy đồng nhất giữa các thành viên.
+  * **Quy trình khuyến nghị khi dùng Colab:** Tải dataset trực tiếp trên Colab (qua Kaggle API hoặc Google Drive), chạy các notebook `01_eda.ipynb` – `04_error_analysis.ipynb`, lưu các file model/artifact nhẹ (`.pkl`, `.txt`, `.model`) vào thư mục `models/` để phục vụ chạy demo Streamlit ở local.
 
 ### Bước 1: Clone kho mã nguồn và cài đặt thư viện
 
@@ -85,7 +122,7 @@ streamlit run app/app.py
 
 ```
 
-## 5. Phân công công việc (Tuần 1 - Mốc 1)
+## 6. Phân công công việc (Tuần 1 - Mốc 1)
 
 * **Thành viên 1:** Phát biểu bài toán, tải dữ liệu, lập từ điển dữ liệu, dựng khung Git.
 
