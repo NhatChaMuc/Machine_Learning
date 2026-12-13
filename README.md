@@ -121,9 +121,3 @@ Tải bộ dữ liệu Retailrocket từ Kaggle và giải nén vào thư mục 
 streamlit run app/app.py
 
 ```
-
-## 6. Phân công công việc (Tuần 1 - Mốc 1)
-
-* **Thành viên 1:** Phát biểu bài toán, tải dữ liệu, lập từ điển dữ liệu, dựng khung Git.
-
-* **Thành viên 2:** Khảo sát cấu trúc `events.csv` và `item_properties`, viết script đọc dữ liệu tối ưu RAM.
