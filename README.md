@@ -66,7 +66,7 @@ ml12-session-recommendation/
 │   ├── models.py               # Cài đặt thuật toán truy xuất & xếp hạng lại
 │   └── evaluate.py             # Khung đánh giá Recall@20, MRR@20 theo thời gian
 ├── models/                     # Lưu mô hình đã huấn luyện hoặc link tải
-├── app/                        # Ứng dụng demo (Cửa hàng mô phỏng bằng Streamlit)
+├── app/                        # Cửa hàng demo Sloppee (Streamlit + HTML/CSS)
 │   └── app.py
 └── reports/                    # Báo cáo PDF, slide thuyết trình và hình ảnh
 
@@ -115,9 +115,31 @@ Tải bộ dữ liệu Retailrocket từ Kaggle và giải nén vào thư mục 
 
 2. Hoặc chạy pipeline huấn luyện trong `src/` (cập nhật lệnh chạy cụ thể khi hoàn thiện code).
 
-### Bước 4: Chạy ứng dụng Demo
+### Bước 4: Chạy giao diện Sloppee
 
 ```
 streamlit run app/app.py
 
 ```
+
+Mở URL được Streamlit hiển thị (mặc định `http://localhost:8501`). Giao diện hiện hỗ trợ:
+
+* Tìm sản phẩm theo mã hoặc mã danh mục; lọc nhanh theo các danh mục nổi bật.
+* Mở chi tiết sản phẩm, ghi nhận sản phẩm đã xem để cập nhật gợi ý trong phiên.
+* Thêm sản phẩm vào giỏ hàng và xem/xoá sản phẩm trong giỏ.
+
+Ứng dụng đọc `data/processed/item_features_train.parquet`; cần hoàn tất bước tạo đặc trưng
+sản phẩm trước khi chạy. Dữ liệu hiện có mã sản phẩm, danh mục và lượt tương tác, chưa có
+tên/ảnh/giá bán thật. Vì vậy tên, hình minh hoạ và giá trên UI chỉ mang tính demo.
+
+#### Kết nối kết quả mô hình
+
+UI có điểm tích hợp qua `recommend_products()` trong `app/app.py`. Khi có mô hình,
+truyền đối tượng có phương thức `recommend(session_items, top_k)` và kết quả dạng
+`[(itemid, score), ...]`; ứng dụng sẽ ghép mã sản phẩm với catalog, giữ thứ tự xếp hạng
+và hiển thị điểm model trên thẻ gợi ý. Đầu vào `session_items` lấy từ lịch sử xem của
+phiên hiện tại.
+
+Hiện chưa có mô hình đã huấn luyện hoặc artifact trong `models/`. Sloppee hiển thị rõ trạng
+thái này trên trang và tạm xếp hạng theo danh mục gần nhất cùng độ phổ biến; đây chưa phải là
+dự đoán từ model. Khi tích hợp mô hình thật, kết quả sẽ được đưa vào cùng khu vực gợi ý.
