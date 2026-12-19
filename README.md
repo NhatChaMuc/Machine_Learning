@@ -12,9 +12,51 @@ Phần lớn người dùng truy cập trang thương mại điện tử không 
 
 * **Chỉ số đánh giá chính:** `Recall@20` và `MRR@20` (hoặc `NDCG@20`), kèm độ bao phủ danh mục (Coverage), tỷ lệ gợi ý sản phẩm mới/đuôi dài và độ trễ phản hồi (< 300 ms).
 
-## 2. Kiến trúc hệ thống & Thuật toán sử dụng
+### Nhiệm vụ theo mốc ML12
 
-Do đặc thù thương mại điện tử có đa số khách vãng lai (71% khách chỉ có 1 sự kiện) và tập sản phẩm lớn (~235.000 sản phẩm), hệ thống áp dụng **kiến trúc gợi ý hai tầng (Two-stage Recommender System)** nhằm cân bằng giữa **độ phủ ứng viên**, **độ chính xác xếp hạng** và **tốc độ phản hồi thời gian thực (< 300 ms)**.
+#### Mốc 1 — Tuần 1: Xác định bài toán và chuẩn bị dữ liệu
+
+* Phát biểu bài toán dự đoán sản phẩm tiếp theo trong phiên cho khách truy cập ẩn danh.
+* Tải bộ dữ liệu Retailrocket, tạo từ điển dữ liệu, phân công công việc và thiết lập kho Git.
+
+| Tệp | Cột | Ý nghĩa |
+|---|---|---|
+| `events.csv` | `timestamp` | Thời điểm sự kiện, Unix epoch theo mili giây. |
+| `events.csv` | `visitorid` | Mã khách truy cập ẩn danh. |
+| `events.csv` | `event` | Loại tương tác: `view`, `addtocart` hoặc `transaction`. |
+| `events.csv` | `itemid` | Mã sản phẩm được tương tác. |
+| `events.csv` | `transactionid` | Mã giao dịch; có thể trống với sự kiện không phải mua hàng. |
+| `item_properties_part1.csv`, `item_properties_part2.csv` | `timestamp`, `itemid`, `property`, `value` | Lịch sử thuộc tính sản phẩm theo thời gian; pipeline dùng `categoryid` và `available`. |
+| `category_tree.csv` | `categoryid`, `parentid` | Danh mục sản phẩm và danh mục cha. |
+
+#### Mốc 2 — Tuần 2: Khám phá và tiền xử lý dữ liệu
+
+* **EDA:** phân tích funnel `view → addtocart → transaction`, phân phối long-tail, khoảng nghỉ giữa các sự kiện/phiên và hành vi bất thường.
+* **Làm sạch và tạo phiên:** bỏ dòng trùng; nhận diện/lọc bot; cắt phiên khi khoảng nghỉ lớn hơn 30 phút; gộp các lượt `view` trùng sản phẩm liên tiếp; loại phiên quá ngắn (mặc định dưới 2 sự kiện).
+* **Chia dữ liệu theo thời gian:** dùng 14 ngày cuối làm test, 14 ngày liền trước làm validation, phần trước đó làm train; không chia ngẫu nhiên theo sự kiện.
+* **Tránh rò rỉ dữ liệu:** gán `categoryid` và `available` theo giá trị gần nhất trước thời điểm bắt đầu phiên.
+* **Chuẩn bị nhãn và baseline đánh giá:** tách prefix/target theo phiên và tính sớm `Recall@20`, `MRR@20`/`NDCG@20` cùng Coverage để kiểm tra pipeline.
+
+#### Mốc 3 — Tuần 3: Đặc trưng và mô hình
+
+**Trạng thái: Chưa hoàn thành.**
+
+* Tạo trọng số sự kiện; đặc trưng sản phẩm, cặp sản phẩm được xem cùng và đặc trưng phiên.
+* Cài đặt hai baseline: phổ biến gần đây và phổ biến cùng danh mục.
+* Xây dựng truy xuất ứng viên bằng co-visitation, Item-KNN/Session-KNN, Item2Vec; xếp hạng lại bằng LightGBM Ranker. GRU4Rec là hướng tùy chọn.
+* Tinh chỉnh siêu tham số trên validation; chọn cấu hình dựa trên metric đã thống nhất.
+
+#### Mốc 4 — Tuần 4: Đánh giá cuối, phân tích lỗi và demo
+
+**Trạng thái: Chưa hoàn thành.**
+
+* Đánh giá trên test 14 ngày: kết quả tổng thể, theo độ dài phiên và sản phẩm cũ/mới; báo cáo thêm Recall của tầng truy xuất.
+* Phân tích các phiên gợi ý sai, thiên lệch phổ biến và nguy cơ vòng lặp phản hồi.
+* Hoàn thiện cửa hàng mô phỏng: xem sản phẩm để cập nhật gợi ý theo mã sản phẩm, thêm giỏ/đặt hàng mô phỏng và đo độ trễ phản hồi; mục tiêu dưới 300 ms.
+
+## 2. Kiến trúc mục tiêu và thuật toán dự kiến
+
+Do đặc thù thương mại điện tử có đa số khách vãng lai (71% khách chỉ có 1 sự kiện) và tập sản phẩm lớn (~235.000 sản phẩm), dự án định hướng xây dựng **kiến trúc gợi ý hai tầng (Two-stage Recommender System)** để cân bằng **độ phủ ứng viên**, **độ chính xác xếp hạng** và mục tiêu **độ trễ dưới 300 ms**. Các thuật toán bên dưới là phạm vi mục tiêu của Mốc 3; hiện phần mô hình chưa hoàn thành.
 
 ### 2.1. Nhóm Baseline (Mốc đối chiếu không dùng ML)
 * **Recent Popularity (Phổ biến gần đây):** Gợi ý top sản phẩm được tương tác nhiều nhất trong cửa sổ 7 ngày gần nhất trước thời điểm phiên.
