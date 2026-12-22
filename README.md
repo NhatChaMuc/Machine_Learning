@@ -39,7 +39,8 @@ Phần lớn người dùng truy cập trang thương mại điện tử không 
 
 #### Mốc 3 — Tuần 3: Đặc trưng và mô hình
 
-**Trạng thái: Chưa hoàn thành.**
+**Trạng thái: Đang hoàn thiện.** Pipeline hiện có weighted co-visitation và LightGBM Ranker;
+Item-KNN/Session-KNN, Item2Vec và tuning/grid search vẫn là phần mở rộng chưa triển khai.
 
 * Tạo trọng số sự kiện; đặc trưng sản phẩm, cặp sản phẩm được xem cùng và đặc trưng phiên.
 * Cài đặt hai baseline: phổ biến gần đây và phổ biến cùng danh mục.
@@ -56,7 +57,7 @@ Phần lớn người dùng truy cập trang thương mại điện tử không 
 
 ## 2. Kiến trúc mục tiêu và thuật toán dự kiến
 
-Do đặc thù thương mại điện tử có đa số khách vãng lai (71% khách chỉ có 1 sự kiện) và tập sản phẩm lớn (~235.000 sản phẩm), dự án định hướng xây dựng **kiến trúc gợi ý hai tầng (Two-stage Recommender System)** để cân bằng **độ phủ ứng viên**, **độ chính xác xếp hạng** và mục tiêu **độ trễ dưới 300 ms**. Các thuật toán bên dưới là phạm vi mục tiêu của Mốc 3; hiện phần mô hình chưa hoàn thành.
+Do đặc thù thương mại điện tử có đa số khách vãng lai (71% khách chỉ có 1 sự kiện) và tập sản phẩm lớn (~235.000 sản phẩm), dự án định hướng xây dựng **kiến trúc gợi ý hai tầng (Two-stage Recommender System)** để cân bằng **độ phủ ứng viên**, **độ chính xác xếp hạng** và mục tiêu **độ trễ dưới 300 ms**. Weighted co-visitation và LightGBM Ranker đã được triển khai; các thuật toán khác bên dưới vẫn là phạm vi mở rộng.
 
 ### 2.1. Nhóm Baseline (Mốc đối chiếu không dùng ML)
 * **Recent Popularity (Phổ biến gần đây):** Gợi ý top sản phẩm được tương tác nhiều nhất trong cửa sổ 7 ngày gần nhất trước thời điểm phiên.
@@ -153,9 +154,34 @@ Tải bộ dữ liệu Retailrocket từ Kaggle và giải nén vào thư mục 
 
 ### Bước 3: Chạy quy trình thực nghiệm
 
-1. Chạy lần lượt các notebook trong `notebooks/` từ `01_eda.ipynb` đến `04_error_analysis.ipynb` để tái lập kết quả.
+1. Chạy notebook `01_eda.ipynb` và `02_features.ipynb` để khảo sát dữ liệu và tạo các tệp
+   Parquet trong `data/processed/`.
+2. Huấn luyện mô hình co-visitation + LightGBM Ranker và đánh giá trên validation:
 
-2. Hoặc chạy pipeline huấn luyện trong `src/` (cập nhật lệnh chạy cụ thể khi hoàn thiện code).
+   ```
+   python -m src.train_model --max-training-sessions 20000 --candidate-count 50 --n-estimators 150
+   ```
+
+   Ranker được học trên các phiên mà tầng truy xuất tìm thấy sản phẩm đích, tránh chèn target
+   giả vào dữ liệu học. Lệnh tạo `models/sloppee_ranker.joblib` và báo cáo metric tại `models/evaluation.json`.
+   Có thể đánh giá thêm một lần trên test 14 ngày bằng:
+
+   ```
+   python -m src.train_model --evaluate-only-split test
+   ```
+
+   Kết quả lần chạy hiện tại (`Recall@20` so với baseline cùng danh mục):
+
+   | Tập | Candidate Recall@50 | Recall@20 | MRR@20 | NDCG@20 | P95 latency |
+   |---|---:|---:|---:|---:|---:|
+   | Validation | 0.308 | 0.263 | 0.119 | 0.152 | 16.1 ms |
+   | Test | 0.278 | 0.239 | 0.107 | 0.137 | 18.6 ms |
+
+   Trên test, baseline cùng danh mục đạt Recall@20 0.159. Độ trễ P95 thấp hơn mục tiêu 300 ms;
+   kết quả chi tiết và phân tích theo độ dài phiên được lưu trong `models/evaluation.json`.
+
+   Artifact model bị loại khỏi Git theo `.gitignore`; mỗi môi trường cần tự chạy lệnh huấn
+   luyện để tạo model cục bộ.
 
 ### Bước 4: Chạy giao diện Sloppee
 
@@ -171,7 +197,9 @@ Mở URL được Streamlit hiển thị (mặc định `http://localhost:8501`)
 * Thêm sản phẩm vào giỏ hàng và xem/xoá sản phẩm trong giỏ.
 
 Ứng dụng đọc `data/processed/item_features_train.parquet`; cần hoàn tất bước tạo đặc trưng
-sản phẩm trước khi chạy. Dữ liệu hiện có mã sản phẩm, danh mục và lượt tương tác, chưa có
+sản phẩm trước khi chạy. Nếu `models/sloppee_ranker.joblib` tồn tại, Sloppee tự nạp model
+để dùng trong lựa chọn “Two-Stage Model”; nếu không, có thể thử các baseline và co-visitation.
+Dữ liệu hiện có mã sản phẩm, danh mục và lượt tương tác, chưa có
 tên/ảnh/giá bán thật. Vì vậy tên, hình minh hoạ và giá trên UI chỉ mang tính demo.
 
 #### Kết nối kết quả mô hình
@@ -182,6 +210,7 @@ truyền đối tượng có phương thức `recommend(session_items, top_k)` v
 và hiển thị điểm model trên thẻ gợi ý. Đầu vào `session_items` lấy từ lịch sử xem của
 phiên hiện tại.
 
-Hiện chưa có mô hình đã huấn luyện hoặc artifact trong `models/`. Sloppee hiển thị rõ trạng
-thái này trên trang và tạm xếp hạng theo danh mục gần nhất cùng độ phổ biến; đây chưa phải là
-dự đoán từ model. Khi tích hợp mô hình thật, kết quả sẽ được đưa vào cùng khu vực gợi ý.
+Artifact `models/sloppee_ranker.joblib` được tạo cục bộ bằng lệnh huấn luyện ở trên và không
+được đẩy lên Git. Khi artifact chưa tồn tại, Sloppee hiển thị trạng thái đó và cho phép dùng
+các baseline/co-visitation; khi có artifact, lựa chọn “Two-Stage Model” trả về gợi ý kèm điểm
+xếp hạng từ mô hình.

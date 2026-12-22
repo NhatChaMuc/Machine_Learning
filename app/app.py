@@ -4,6 +4,7 @@ from pathlib import Path
 import sys
 import time
 
+import joblib
 import pandas as pd
 import polars as pl
 import streamlit as st
@@ -16,6 +17,7 @@ from src.features import build_covisitation_table  # noqa: E402
 
 FEATURES_PATH = ROOT_DIR / "data" / "processed" / "item_features_train.parquet"
 TRAIN_PATH = ROOT_DIR / "data" / "processed" / "train.parquet"
+MODEL_PATH = ROOT_DIR / "models" / "sloppee_ranker.joblib"
 
 PRODUCT_COLUMNS = [
     "itemid",
@@ -28,9 +30,6 @@ PRODUCT_COLUMNS = [
 PRODUCT_EMOJIS = ["🎧", "⌚", "📱", "🎒", "👟", "🧴", "☕", "📷", "🎮", "💡", "🖥️", "🕶️"]
 CATEGORY_ICONS = ["⚡", "🎧", "👗", "🏠", "💻", "🎒", "✨", "🎮"]
 EVENT_LABELS = {"view": "👁️ Xem", "addtocart": "🛒 Thêm giỏ", "transaction": "✅ Mua"}
-
-# Có thể gắn instance TwoStageRecommender đã huấn luyện vào biến này ở Mốc 3
-recommender = None
 
 st.set_page_config(
     page_title="Sloppee | Sàn TMĐT Gợi ý Thông minh",
@@ -56,6 +55,13 @@ def load_products() -> pd.DataFrame:
     else:
         products["cart_rate"] = products["cart_rate"].fillna(0.05).astype(float)
     return products.loc[products["item_categoryid"] >= 0].reset_index(drop=True)
+
+
+@st.cache_resource(show_spinner="Đang tải mô hình gợi ý...")
+def load_recommender(artifact_mtime: float | None):
+    if not MODEL_PATH.exists():
+        return None
+    return joblib.load(MODEL_PATH)
 
 
 @st.cache_data(show_spinner=False)
@@ -844,6 +850,8 @@ def main() -> None:
     inject_marketplace_css()
 
     products = load_products()
+    model_mtime = MODEL_PATH.stat().st_mtime if MODEL_PATH.exists() else None
+    recommender = load_recommender(model_mtime)
     covis_map = load_covisitation()
     top_categories = get_top_categories(products, limit=7)
 
