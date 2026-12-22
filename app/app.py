@@ -18,6 +18,7 @@ from src.features import build_covisitation_table  # noqa: E402
 FEATURES_PATH = ROOT_DIR / "data" / "processed" / "item_features_train.parquet"
 TRAIN_PATH = ROOT_DIR / "data" / "processed" / "train.parquet"
 MODEL_PATH = ROOT_DIR / "models" / "sloppee_ranker.joblib"
+MODEL_ALGORITHM = "🤖 Two-Stage ML (Co-visitation + LightGBM)"
 
 PRODUCT_COLUMNS = [
     "itemid",
@@ -145,14 +146,23 @@ def recommend_products(
     candidates = catalog.loc[~catalog["itemid"].isin(seen_set)].copy()
     event_weights = {"view": 1.0, "addtocart": 2.5, "transaction": 3.5}
 
-    if algorithm == "Two-Stage Model (Mốc 3)" and model is not None:
+    if algorithm == MODEL_ALGORITHM:
+        if model is None:
+            raise RuntimeError(
+                "The two-stage model was selected, but no trained model is loaded. "
+                "Run all cells in notebooks/03_models.ipynb first."
+            )
         preds = model.recommend(list(reversed(seen_ordered)), top_k=top_k)
         if preds:
             ranked = pd.DataFrame(preds, columns=["itemid", "algo_score"]).drop_duplicates("itemid")
             ranked["itemid"] = ranked["itemid"].astype(int)
             out = ranked.merge(candidates, on="itemid", how="inner").head(top_k)
-            out["reason_tag"] = out["algo_score"].map(lambda s: f"✨ Điểm ML: {s:.3f}")
+            out["reason_tag"] = out["algo_score"].map(lambda s: f"🤖 Điểm ranker: {s:.3f}")
             return out, (time.perf_counter() - t0) * 1000.0
+        out = candidates.iloc[0:0].copy()
+        out["algo_score"] = pd.Series(dtype=float)
+        out["reason_tag"] = pd.Series(dtype=str)
+        return out, (time.perf_counter() - t0) * 1000.0
 
     if algorithm == "Đồng xuất hiện (Co-visitation)" and seen_ordered and covis_map:
         scores: dict[int, float] = {}
@@ -908,7 +918,7 @@ def main() -> None:
     # 2. Hero Banner + Side Session & Algorithm Inspector
     algo_options = []
     if recommender is not None:
-        algo_options.append("Two-Stage Model (Mốc 3)")
+        algo_options.append(MODEL_ALGORITHM)
     if covis_map:
         algo_options.append("Đồng xuất hiện (Co-visitation)")
     algo_options.extend(["Cùng danh mục (Baseline)", "Phổ biến 7 ngày (Baseline)"])
@@ -958,6 +968,16 @@ def main() -> None:
             options=algo_options,
             label_visibility="collapsed",
         )
+        if recommender is None:
+            c_algo.info(
+                "Chưa có model đã huấn luyện. Chạy toàn bộ notebook "
+                "`notebooks/03_models.ipynb` để bật gợi ý Co-visitation + LightGBM."
+            )
+        elif selected_algo == MODEL_ALGORITHM:
+            c_algo.caption(
+                f"✅ Model LightGBM đã nạp · Top-{recommender.candidate_count} ứng viên · "
+                "Điểm ranker là thứ hạng tương đối, không phải xác suất."
+            )
         if c_reset.button("🔄 Phiên mới", use_container_width=True):
             st.session_state["view_history"] = []
             st.session_state["session_events"] = []
@@ -1033,6 +1053,12 @@ def main() -> None:
         """,
         unsafe_allow_html=True,
     )
+
+    if selected_algo == MODEL_ALGORITHM and recs_primary.empty:
+        st.warning(
+            "Model chưa trả về sản phẩm khớp catalog cho phiên này. "
+            "Thử xem thêm sản phẩm để tạo ngữ cảnh gợi ý."
+        )
 
     if compare_mode and compare_algo:
         recs_secondary, lat2_ms = recommend_products(

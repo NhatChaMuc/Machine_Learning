@@ -89,22 +89,37 @@ class SessionCandidateRetriever:
             if pd.notna(available)
         }
 
-        for _, group in data.groupby("session_id", sort=False):
-            rows = list(group[["itemid", "event"]].itertuples(index=False, name=None))
-            if len(rows) > self.max_pair_distance + 1:
-                rows = rows[-(self.max_pair_distance + 1) :]
-            item_ids = [int(item) for item, _ in rows]
-            event_weights = [EVENT_WEIGHTS.get(str(event), 1.0) for _, event in rows]
-            for source_index, source_id in enumerate(item_ids[:-1]):
-                end = min(len(item_ids), source_index + self.max_pair_distance + 1)
+        sess_arr = data["session_id"].to_numpy()
+        item_arr = data["itemid"].to_numpy(dtype=np.int64)
+        weight_arr = (
+            data["event"]
+            .astype(str)
+            .map(EVENT_WEIGHTS)
+            .fillna(1.0)
+            .to_numpy(dtype=np.float64)
+        )
+        boundaries = np.flatnonzero(sess_arr[1:] != sess_arr[:-1]) + 1
+        starts = np.concatenate(([0], boundaries))
+        ends = np.concatenate((boundaries, [len(sess_arr)]))
+
+        for s_idx, e_idx in zip(starts, ends):
+            if e_idx - s_idx < 2:
+                continue
+            if e_idx - s_idx > self.max_pair_distance + 1:
+                s_idx = e_idx - (self.max_pair_distance + 1)
+            item_ids = item_arr[s_idx:e_idx].tolist()
+            event_weights = weight_arr[s_idx:e_idx].tolist()
+            n_items = len(item_ids)
+            for source_index in range(n_items - 1):
+                source_id = item_ids[source_index]
+                end = min(n_items, source_index + self.max_pair_distance + 1)
+                src_bucket = pair_scores[source_id]
                 for target_index in range(source_index + 1, end):
                     target_id = item_ids[target_index]
-                    if source_id == target_id:
-                        continue
-                    distance = target_index - source_index
-                    pair_scores[source_id][target_id] += (
-                        event_weights[target_index] / distance
-                    )
+                    if source_id != target_id:
+                        src_bucket[target_id] += (
+                            event_weights[target_index] / (target_index - source_index)
+                        )
 
         self.covisitation = {
             source: dict(
@@ -189,30 +204,31 @@ class SessionCandidateRetriever:
         )
         ranked = ranked[:top_k]
 
-        records = []
-        for rank, item_id in enumerate(ranked, start=1):
-            item_category = self.item_categories.get(item_id, -1)
-            records.append({
-                "itemid": item_id,
-                "covis_score": float(scores[item_id]),
-                "covis_last": float(last_scores.get(item_id, 0.0)),
-                "log_pop_total": float(np.log1p(self.item_popularity.get(item_id, 0.0))),
-                "log_pop_7d": float(np.log1p(self.item_recent_popularity.get(item_id, 0.0))),
-                "same_last_category": int(
-                    last_category >= 0 and item_category == last_category
-                ),
-                "same_session_category": int(
-                    item_category >= 0 and item_category in session_categories
-                ),
-                "log_category_popularity": float(
-                    np.log1p(len(self.category_popularity.get(item_category, [])))
-                ),
-                "source_recency": float(candidate_recency.get(item_id, 0.0)),
-                "candidate_rank": float(rank),
-                "session_length": float(len(history)),
-                "available": float(self.item_availability.get(item_id, -1)),
-            })
-        return pd.DataFrame.from_records(records, columns=["itemid", *RANKING_FEATURES])
+        n_ranked = len(ranked)
+        if n_ranked == 0:
+            return pd.DataFrame(columns=["itemid", *RANKING_FEATURES])
+
+        pop_total_arr = np.array([self.item_popularity.get(it, 0.0) for it in ranked], dtype=np.float64)
+        pop_7d_arr = np.array([self.item_recent_popularity.get(it, 0.0) for it in ranked], dtype=np.float64)
+        cat_arr = [self.item_categories.get(it, -1) for it in ranked]
+        cat_len_arr = np.array(
+            [len(self.category_popularity.get(c, ())) if c >= 0 else 0 for c in cat_arr],
+            dtype=np.float64,
+        )
+        return pd.DataFrame({
+            "itemid": ranked,
+            "covis_score": [float(scores[it]) for it in ranked],
+            "covis_last": [float(last_scores.get(it, 0.0)) for it in ranked],
+            "log_pop_total": np.log1p(pop_total_arr),
+            "log_pop_7d": np.log1p(pop_7d_arr),
+            "same_last_category": [int(last_category >= 0 and c == last_category) for c in cat_arr],
+            "same_session_category": [int(c >= 0 and c in session_categories) for c in cat_arr],
+            "log_category_popularity": np.log1p(cat_len_arr),
+            "source_recency": [float(candidate_recency.get(it, 0.0)) for it in ranked],
+            "candidate_rank": np.arange(1.0, n_ranked + 1.0, dtype=np.float64),
+            "session_length": np.full(n_ranked, float(len(history)), dtype=np.float64),
+            "available": [float(self.item_availability.get(it, -1)) for it in ranked],
+        })
 
     def retrieve(self, session_items: Sequence[int], top_k: int = 100) -> list[int]:
         """Return ordered candidate item ids."""

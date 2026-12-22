@@ -1,253 +1,211 @@
 {
-  "training": {
-    "base_history_sessions": 183385,
-    "sampled_contexts": 20000,
-    "ranking_sessions": 5829,
-    "candidate_recall": 0.29145,
-    "training_examples": 5829,
-    "training_candidates": 291450,
-    "positive_labels": 5829,
+  "best_config": {
     "candidate_count": 50,
-    "n_estimators": 150
+    "n_estimators": 150,
+    "num_leaves": 31,
+    "learning_rate": 0.05
   },
-  "validation": {
-    "validation_sessions": 24216,
-    "candidate_recall_at_50": 0.3076891311529567,
-    "cold_target_rate": 0.10187479352494219,
-    "inference_latency_ms_mean": 10.632639999530511,
-    "inference_latency_ms_p95": 16.265995011781342,
-    "ranker_feature_importance": {
-      "covis_score": 579,
-      "covis_last": 495,
-      "log_pop_total": 765,
-      "log_pop_7d": 701,
-      "same_last_category": 147,
-      "same_session_category": 156,
-      "log_category_popularity": 605,
-      "source_recency": 138,
-      "candidate_rank": 518,
-      "session_length": 230,
-      "available": 166
+  "tier1_validation": [
+    {
+      "Method": "Baseline 1: Recent Popularity",
+      "Recall@20": 0.011025768087215065,
+      "Recall@50": 0.011025768087215065,
+      "MRR@20": 0.0023487592287606556,
+      "NDCG@20": 0.004229753099426331,
+      "Coverage@20": 0.00021569914658163745,
+      "Latency_ms": 13.94599190204837
     },
-    "models": {
-      "co_visitation_lightgbm": {
-        "Recall@20": 0.26304922365378264,
-        "MRR@20": 0.1193476659083316,
-        "NDCG@20": 0.15185767272682713,
-        "Coverage@20": 0.37911469567663886
-      },
-      "recent_popularity": {
-        "Recall@20": 0.017178724810042945,
-        "MRR@20": 0.004455414576879443,
-        "NDCG@20": 0.007192767006915392,
-        "Coverage@20": 0.00018756447528838038
-      },
-      "same_category_popularity": {
-        "Recall@20": 0.17063098777667657,
-        "MRR@20": 0.050623145951783605,
-        "NDCG@20": 0.0767839906444701,
-        "Coverage@20": 0.12733752227328143
-      }
+    {
+      "Method": "Baseline 2: Same-Category Pop",
+      "Recall@20": 0.17063098777667657,
+      "Recall@50": 0.17063098777667657,
+      "MRR@20": 0.05062352136097963,
+      "NDCG@20": 0.07678440862764926,
+      "Coverage@20": 0.12733752227328143,
+      "Latency_ms": 0.011896968946625196
     },
-    "by_session_length": {
-      "2": {
-        "Recall@20": 0.32878183491868673,
-        "MRR@20": 0.16005797292907256,
-        "NDCG@20": 0.19856499589569868,
-        "Coverage@20": 0.2828472287348776
-      },
-      "3-5": {
-        "Recall@20": 0.1994437362382663,
-        "MRR@20": 0.07747618581617764,
-        "NDCG@20": 0.10472432752579318,
-        "Coverage@20": 0.2844133921035356
-      },
-      "6-10": {
-        "Recall@20": 0.1549738219895288,
-        "MRR@20": 0.05858751852942847,
-        "NDCG@20": 0.07979565540153127,
-        "Coverage@20": 0.15112069773984807
-      },
-      "11+": {
-        "Recall@20": 0.10452418096723869,
-        "MRR@20": 0.036135998024591214,
-        "NDCG@20": 0.051195307674764594,
-        "Coverage@20": 0.07907718278158117
-      }
+    {
+      "Method": "Tier 1: Weighted Co-visitation",
+      "Recall@20": 0.24979352494218698,
+      "Recall@50": 0.3076891311529567,
+      "MRR@20": 0.10949787487959228,
+      "NDCG@20": 0.14109124462841263,
+      "Coverage@20": 0.39766482228265965,
+      "Latency_ms": 1.5042924843085892
     },
-    "by_target_seen_in_train": {
-      "seen_in_train": {
-        "Recall@20": 0.2928870292887029,
-        "MRR@20": 0.13288533163070293,
-        "NDCG@20": 0.16908296486058422,
-        "Coverage@20": 0.3663790678045578
-      },
-      "unseen_in_train": {
-        "Recall@20": 0.0,
-        "MRR@20": 0.0,
-        "NDCG@20": 0.0,
-        "Coverage@20": 0.1135609115633499
-      }
+    {
+      "Method": "Tier 1: Item-KNN (Cosine)",
+      "Recall@20": 0.19660555004955402,
+      "Recall@50": 0.25958044268252395,
+      "MRR@20": 0.0695388482288148,
+      "NDCG@20": 0.09766011135225552,
+      "Coverage@20": 0.5366782331426427,
+      "Latency_ms": 0.04417443838799709
+    },
+    {
+      "Method": "Tier 1: Session-KNN (V-SKNN)",
+      "Recall@20": 0.18471258671952429,
+      "Recall@50": 0.21010901883052527,
+      "MRR@20": 0.08476343421183898,
+      "NDCG@20": 0.10746587085419812,
+      "Coverage@20": 0.27966801087873955,
+      "Latency_ms": 2.5232822637928525
+    },
+    {
+      "Method": "Tier 1: Item2Vec (Word2Vec)",
+      "Recall@20": 0.11029897588371325,
+      "Recall@50": 0.15502147340601255,
+      "MRR@20": 0.03828122777368651,
+      "NDCG@20": 0.05414222398527142,
+      "Coverage@20": 0.3469661446122104,
+      "Latency_ms": 2.4048629046911607
+    }
+  ],
+  "tuning_validation": [
+    {
+      "candidate_count": 50,
+      "n_estimators": 150,
+      "num_leaves": 31,
+      "learning_rate": 0.05,
+      "train_sessions": 7218,
+      "Recall@20": 0.2629666336306574,
+      "MRR@20": 0.11981405705679425,
+      "NDCG@20": 0.1522047658350976,
+      "Coverage@20": 0.37679827440682734
+    },
+    {
+      "candidate_count": 50,
+      "n_estimators": 300,
+      "num_leaves": 31,
+      "learning_rate": 0.05,
+      "train_sessions": 7218,
+      "Recall@20": 0.2617690782953419,
+      "MRR@20": 0.11906000360842349,
+      "NDCG@20": 0.15136020455899699,
+      "Coverage@20": 0.37786739191597113
+    },
+    {
+      "candidate_count": 100,
+      "n_estimators": 200,
+      "num_leaves": 31,
+      "learning_rate": 0.05,
+      "train_sessions": 7559,
+      "Recall@20": 0.2573092170465808,
+      "MRR@20": 0.119213742791673,
+      "NDCG@20": 0.15053118818486533,
+      "Coverage@20": 0.37993997936790774
+    },
+    {
+      "candidate_count": 100,
+      "n_estimators": 300,
+      "num_leaves": 63,
+      "learning_rate": 0.05,
+      "train_sessions": 7559,
+      "Recall@20": 0.2542533861909481,
+      "MRR@20": 0.11685996997133975,
+      "NDCG@20": 0.1480288431101744,
+      "Coverage@20": 0.38108412266716685
+    }
+  ],
+  "test_summary": [
+    {
+      "Method": "Recent Popularity (Baseline)",
+      "Recall@20": 0.00853026407085425,
+      "MRR@20": 0.002089970696442562,
+      "NDCG@20": 0.0034720030093200595,
+      "Coverage@20": 0.00021569914658163745,
+      "Latency_ms": 17.755563621893163
+    },
+    {
+      "Method": "Same-Category Pop (Baseline)",
+      "Recall@20": 0.15942206440553447,
+      "MRR@20": 0.04578270163239653,
+      "NDCG@20": 0.07062372035231758,
+      "Coverage@20": 0.12562130732439275,
+      "Latency_ms": 0.010427219298403304
+    },
+    {
+      "Method": "Weighted Co-visitation (Tier 1)",
+      "Recall@20": 0.23574547977633567,
+      "MRR@20": 0.10075158941252801,
+      "NDCG@20": 0.13108703674113129,
+      "Coverage@20": 0.39454187376910815,
+      "Latency_ms": 1.255240647319183
+    },
+    {
+      "Method": "Item-KNN (Tier 1)",
+      "Recall@20": 0.18048242928860048,
+      "MRR@20": 0.06452371005947545,
+      "NDCG@20": 0.0902226720739372,
+      "Coverage@20": 0.5218043702522742,
+      "Latency_ms": 0.06720646096068543
+    },
+    {
+      "Method": "Session-KNN (Tier 1)",
+      "Recall@20": 0.15921799110240398,
+      "MRR@20": 0.07162698764490655,
+      "NDCG@20": 0.09155950290924728,
+      "Coverage@20": 0.2708337240926568,
+      "Latency_ms": 3.4021623035795003
+    },
+    {
+      "Method": "Item2Vec (Tier 1)",
+      "Recall@20": 0.10313864740214686,
+      "MRR@20": 0.03500935837185018,
+      "NDCG@20": 0.05001036917811452,
+      "Coverage@20": 0.3433461502391447,
+      "Latency_ms": 4.453325688746856
+    },
+    {
+      "Method": "Two-Stage LightGBM (Tier 1+2)",
+      "Recall@20": 0.2392147259295539,
+      "MRR@20": 0.10682616337471298,
+      "NDCG@20": 0.136828700756694,
+      "Coverage@20": 0.3714995779799306,
+      "Latency_ms": 11.447339334408753
+    }
+  ],
+  "test_candidate_recall": 0.27802946818497204,
+  "test_latency_ms_mean": 11.447339334408753,
+  "test_latency_ms_p95": 16.369735007174313,
+  "by_session_length": {
+    "2": {
+      "Recall@20": 0.3022334019361232,
+      "MRR@20": 0.14551972309938976,
+      "NDCG@20": 0.18128997230381896,
+      "Coverage@20": 0.27365656944574696
+    },
+    "3-5": {
+      "Recall@20": 0.17092157985117343,
+      "MRR@20": 0.0645728358153905,
+      "NDCG@20": 0.08845886957227271,
+      "Coverage@20": 0.27758604520303853
+    },
+    "6-10": {
+      "Recall@20": 0.16279069767441862,
+      "MRR@20": 0.05783706124912961,
+      "NDCG@20": 0.08102418636931802,
+      "Coverage@20": 0.15035168339116572
+    },
+    "11+": {
+      "Recall@20": 0.1210762331838565,
+      "MRR@20": 0.0445876734002003,
+      "NDCG@20": 0.061498930095135976,
+      "Coverage@20": 0.08041826877989308
     }
   },
-  "val": {
-    "val_sessions": 24216,
-    "candidate_recall_at_50": 0.3076891311529567,
-    "cold_target_rate": 0.10187479352494219,
-    "inference_latency_ms_mean": 11.314027000335045,
-    "inference_latency_ms_p95": 16.14681500941515,
-    "ranker_feature_importance": {
-      "covis_score": 579,
-      "covis_last": 495,
-      "log_pop_total": 765,
-      "log_pop_7d": 701,
-      "same_last_category": 147,
-      "same_session_category": 156,
-      "log_category_popularity": 605,
-      "source_recency": 138,
-      "candidate_rank": 518,
-      "session_length": 230,
-      "available": 166
+  "by_target_seen_in_train": {
+    "seen_in_train": {
+      "Recall@20": 0.2780624347661068,
+      "MRR@20": 0.12417439172805023,
+      "NDCG@20": 0.15904924552802732,
+      "Coverage@20": 0.3556878927131201
     },
-    "models": {
-      "co_visitation_lightgbm": {
-        "Recall@20": 0.26304922365378264,
-        "MRR@20": 0.1193476659083316,
-        "NDCG@20": 0.15185767272682713,
-        "Coverage@20": 0.37911469567663886
-      },
-      "recent_popularity": {
-        "Recall@20": 0.011025768087215065,
-        "MRR@20": 0.0023487592287606556,
-        "NDCG@20": 0.004229753099426331,
-        "Coverage@20": 0.00021569914658163745
-      },
-      "same_category_popularity": {
-        "Recall@20": 0.17063098777667657,
-        "MRR@20": 0.050623145951783605,
-        "NDCG@20": 0.0767839906444701,
-        "Coverage@20": 0.12733752227328143
-      }
-    },
-    "by_session_length": {
-      "2": {
-        "Recall@20": 0.32878183491868673,
-        "MRR@20": 0.16005797292907256,
-        "NDCG@20": 0.19856499589569868,
-        "Coverage@20": 0.2828472287348776
-      },
-      "3-5": {
-        "Recall@20": 0.1994437362382663,
-        "MRR@20": 0.07747618581617764,
-        "NDCG@20": 0.10472432752579318,
-        "Coverage@20": 0.2844133921035356
-      },
-      "6-10": {
-        "Recall@20": 0.1549738219895288,
-        "MRR@20": 0.05858751852942847,
-        "NDCG@20": 0.07979565540153127,
-        "Coverage@20": 0.15112069773984807
-      },
-      "11+": {
-        "Recall@20": 0.10452418096723869,
-        "MRR@20": 0.036135998024591214,
-        "NDCG@20": 0.051195307674764594,
-        "Coverage@20": 0.07907718278158117
-      }
-    },
-    "by_target_seen_in_train": {
-      "seen_in_train": {
-        "Recall@20": 0.2928870292887029,
-        "MRR@20": 0.13288533163070293,
-        "NDCG@20": 0.16908296486058422,
-        "Coverage@20": 0.3663790678045578
-      },
-      "unseen_in_train": {
-        "Recall@20": 0.0,
-        "MRR@20": 0.0,
-        "NDCG@20": 0.0,
-        "Coverage@20": 0.1135609115633499
-      }
-    }
-  },
-  "test": {
-    "test_sessions": 24501,
-    "candidate_recall_at_50": 0.27802946818497204,
-    "cold_target_rate": 0.13970858332312966,
-    "inference_latency_ms_mean": 13.043344500183593,
-    "inference_latency_ms_p95": 18.599265000375446,
-    "ranker_feature_importance": {
-      "covis_score": 579,
-      "covis_last": 495,
-      "log_pop_total": 765,
-      "log_pop_7d": 701,
-      "same_last_category": 147,
-      "same_session_category": 156,
-      "log_category_popularity": 605,
-      "source_recency": 138,
-      "candidate_rank": 518,
-      "session_length": 230,
-      "available": 166
-    },
-    "models": {
-      "co_visitation_lightgbm": {
-        "Recall@20": 0.23876576466266683,
-        "MRR@20": 0.10705647551727979,
-        "NDCG@20": 0.13692717211182148,
-        "Coverage@20": 0.3731689018099972
-      },
-      "recent_popularity": {
-        "Recall@20": 0.00853026407085425,
-        "MRR@20": 0.002089970696442562,
-        "NDCG@20": 0.0034720030093200595,
-        "Coverage@20": 0.00021569914658163745
-      },
-      "same_category_popularity": {
-        "Recall@20": 0.15942206440553447,
-        "MRR@20": 0.045783010834370974,
-        "NDCG@20": 0.0706240756354172,
-        "Coverage@20": 0.12562130732439275
-      }
-    },
-    "by_session_length": {
-      "2": {
-        "Recall@20": 0.3012424727494474,
-        "MRR@20": 0.1455100312641646,
-        "NDCG@20": 0.18112264636881809,
-        "Coverage@20": 0.27516646347181845
-      },
-      "3-5": {
-        "Recall@20": 0.17126502575844305,
-        "MRR@20": 0.06508284466495447,
-        "NDCG@20": 0.0888923140039574,
-        "Coverage@20": 0.27907718278158117
-      },
-      "6-10": {
-        "Recall@20": 0.16279069767441862,
-        "MRR@20": 0.058031419150028025,
-        "NDCG@20": 0.08121812593048955,
-        "Coverage@20": 0.15121447997749227
-      },
-      "11+": {
-        "Recall@20": 0.11958146487294469,
-        "MRR@20": 0.04597879113178507,
-        "NDCG@20": 0.06215370745013047,
-        "Coverage@20": 0.08108412266716684
-      }
-    },
-    "by_target_seen_in_train": {
-      "seen_in_train": {
-        "Recall@20": 0.2775405636208369,
-        "MRR@20": 0.12444210582829833,
-        "NDCG@20": 0.15916370831728524,
-        "Coverage@20": 0.3573009472006002
-      },
-      "unseen_in_train": {
-        "Recall@20": 0.0,
-        "MRR@20": 0.0,
-        "NDCG@20": 0.0,
-        "Coverage@20": 0.14239894963893837
-      }
+    "unseen_in_train": {
+      "Recall@20": 0.0,
+      "MRR@20": 0.0,
+      "NDCG@20": 0.0,
+      "Coverage@20": 0.14181749976554442
     }
   }
 }
