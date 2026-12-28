@@ -23,6 +23,9 @@ RANKING_FEATURES = [
     "candidate_rank",
     "session_length",
     "available",
+    "in_session",
+    "repeat_rank",
+    "repeat_count",
 ]
 EVENT_WEIGHTS = {"view": 1.0, "addtocart": 3.0, "transaction": 5.0}
 
@@ -203,6 +206,9 @@ class SessionCandidateRetriever:
             reverse=True,
         )
         ranked = ranked[:top_k]
+        ranked = ranked[:top_k]
+        repeats = list(dict.fromkeys(reversed(history)))
+        ranked = (repeats + ranked)[:top_k]
 
         n_ranked = len(ranked)
         if n_ranked == 0:
@@ -228,6 +234,9 @@ class SessionCandidateRetriever:
             "candidate_rank": np.arange(1.0, n_ranked + 1.0, dtype=np.float64),
             "session_length": np.full(n_ranked, float(len(history)), dtype=np.float64),
             "available": [float(self.item_availability.get(it, -1)) for it in ranked],
+            "in_session": [int(it in seen) for it in ranked],
+            "repeat_rank": [repeats.index(it) + 1 if it in seen else 0 for it in ranked],
+            "repeat_count": [history.count(it) for it in ranked],
         })
 
     def retrieve(self, session_items: Sequence[int], top_k: int = 100) -> list[int]:
