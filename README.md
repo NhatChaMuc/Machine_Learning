@@ -43,7 +43,7 @@ Mục tiêu của Tầng 1 là rút gọn từ ~235.000 sản phẩm xuống 50�
 
 ### 2.3. Tầng 2: Xếp hạng lại (Re-ranking — Top 20 sản phẩm)
 Mục tiêu của Tầng 2 là sắp xếp lại 50–100 ứng viên từ Tầng 1 để đưa sản phẩm đúng lên vị trí cao nhất, tối ưu `MRR@20` / `NDCG@20`:
-* **LightGBM Ranker (`LGBMRanker` với `objective="lambdarank"`):** Mô hình dùng trong demo. Đặc trưng hiện tại gồm điểm co-visitation, độ phổ biến toàn cục/7 ngày, danh mục trùng với phiên, recency nguồn, thứ hạng ứng viên, độ dài phiên và trạng thái availability. Item-KNN, Session-KNN, Item2Vec được so sánh riêng trong notebook, chưa dùng làm đặc trưng cho ranker.
+* **LightGBM Ranker (`LGBMRanker` với `objective="lambdarank"`):** Mô hình dùng trong demo. Ranker dùng 14 đặc trưng: điểm co-visitation (cả phiên, sản phẩm cuối), độ phổ biến toàn cục/7 ngày, danh mục trùng với phiên, quy mô danh mục, recency nguồn, thứ hạng ứng viên, độ dài phiên, availability và 3 đặc trưng xem lại (`in_session`, `repeat_rank`, `repeat_count`). Item-KNN, Session-KNN, Item2Vec được so sánh riêng trong notebook, chưa dùng làm đặc trưng cho ranker.
 * *(Tùy chọn mở rộng)* **GRU4Rec nhỏ:** Mạng hồi quy (RNN/GRU) học trực tiếp chuỗi thứ tự sự kiện để so sánh với mô hình cây quyết định.
 
 ## 3. Dataset sử dụng
@@ -59,7 +59,7 @@ Mục tiêu của Tầng 2 là sắp xếp lại 50–100 ứng viên từ Tần
 ## 4. Cấu trúc thư mục dự án
 
 ```
-ml12-session-recommendation/
+Machine_Learning/
 ├── README.md                   # Hướng dẫn cài đặt, chạy lại kết quả và demo
 ├── requirements.txt            # Danh sách thư viện và phiên bản sử dụng
 ├── data/                       # Script/hướng dẫn tải dữ liệu (không chứa file lớn)
@@ -68,7 +68,8 @@ ml12-session-recommendation/
 │   ├── 01_eda.ipynb            # Phân tích dữ liệu, phễu, bot, đuôi dài
 │   ├── 02_features.ipynb       # Cắt phiên, chia thời gian, tạo đặc trưng
 │   ├── 03_models.ipynb         # Baseline, Tầng 1 (Covisitation/KNN/Item2Vec), Tầng 2 (LightGBM)
-│   └── 04_error_analysis.ipynb # Phân tích lỗi, cold-start, popularity bias
+│   ├── 04_error_analysis.ipynb # Phân tích lỗi, cold-start, popularity bias
+│   └── 05_ablation.ipynb       # Đóng góp của tiền xử lý, model, tinh chỉnh; RMSE
 ├── src/                        # Mã nguồn tái sử dụng (pipeline sạch)
 │   ├── preprocessing.py        # Đọc dữ liệu sự kiện gốc với kiểu dữ liệu tiết kiệm RAM
 │   ├── features.py             # Trọng số sự kiện và bảng weighted co-visitation
@@ -90,16 +91,16 @@ ml12-session-recommendation/
   * **Lưu ý tối ưu RAM khi chạy local:**
     * Dùng `polars` hoặc đọc theo chunk (`chunksize`) khi xử lý `item_properties_part1/2.csv` (~987 MB giải nén), chỉ giữ các cột cần thiết (`timestamp`, `itemid`, `categoryid`, `available`).
     * Biểu diễn ma trận đồng xuất hiện và KNN bằng `scipy.sparse`.
-    * Khi tạo tập huấn luyện Tầng 2 (LightGBM), lấy mẫu khoảng **50.000 phiên** và giữ **50 ứng viên/phiên** để tránh tràn RAM.
+    * Khi tạo tập huấn luyện Tầng 2 (LightGBM), lấy mẫu phiên thay vì dùng toàn bộ để tránh tràn RAM (cấu hình được chọn: khoảng 13.800 phiên huấn luyện, 100 ứng viên/phiên).
 * **Chạy trên Google Colab (Khuyến nghị khi train nặng hoặc đồng bộ nhóm):**
   * Nên dùng **Google Colab** (hoặc Kaggle Notebook) nếu muốn: (1) huấn luyện trên toàn bộ tập ứng viên không lấy mẫu, (2) thử nghiệm mô hình Deep Learning tùy chọn **GRU4Rec** (cần GPU T4 miễn phí), hoặc (3) đảm bảo môi trường chạy đồng nhất giữa các thành viên.
-  * **Quy trình khuyến nghị khi dùng Colab:** Tải dataset trực tiếp trên Colab (qua Kaggle API hoặc Google Drive), chạy các notebook `01_eda.ipynb` – `04_error_analysis.ipynb`, lưu các file model/artifact nhẹ (`.pkl`, `.txt`, `.model`) vào thư mục `models/` để phục vụ chạy demo Streamlit ở local.
+  * **Quy trình khuyến nghị khi dùng Colab:** Tải dataset trực tiếp trên Colab (qua Kaggle API hoặc Google Drive), chạy các notebook `01_eda.ipynb` – `05_ablation.ipynb`, lưu các file model/artifact nhẹ (`.pkl`, `.txt`, `.model`) vào thư mục `models/` để phục vụ chạy demo Streamlit ở local.
 
 ### Bước 1: Clone kho mã nguồn và cài đặt thư viện
 
 ```
 git clone https://github.com/NhatChaMuc/Machine_Learning
-cd ml12-session-recommendation
+cd Machine_Learning
 pip install -r requirements.txt
 
 ```
@@ -133,15 +134,54 @@ Tải bộ dữ liệu Retailrocket từ Kaggle và giải nén vào thư mục 
    Kết quả từng bước được lưu trong notebook; model và báo cáo cuối được ghi tại
    `models/sloppee_ranker.joblib` và `models/evaluation.json`.
 
-   Kết quả lần chạy trên dữ liệu hiện có (cấu hình chọn theo MRR@20 validation):
+   Kết quả lần chạy hiện tại. Cấu hình chọn theo MRR@20 validation: 100 ứng viên, 200 cây,
+   31 lá, learning rate 0,05. Cách đánh giá: đoán sản phẩm cuối của phiên, **cho phép gợi ý
+   lại sản phẩm đã xem**.
 
-   | Tập | Candidate Recall@50 | Recall@20 | MRR@20 | NDCG@20 | Latency model |
-   |---|---:|---:|---:|---:|---:|
-   | Validation | 0.308 | 0.263 | 0.120 | 0.152 | — |
-   | Test | 0.278 | 0.239 | 0.107 | 0.137 | mean 11.4 ms, P95 16.4 ms |
+   **Validation**
 
-   Trên test, baseline cùng danh mục đạt Recall@20 0.159; co-visitation riêng đạt 0.236.
-   Model chưa gợi ý được target mới chưa thấy trong train, nên cold-start vẫn là phần cần cải thiện.
+   | Phương pháp | Recall@20 | MRR@20 | NDCG@20 | Coverage@20 |
+   |---|---:|---:|---:|---:|
+   | Recent Popularity | 0.011 | 0.002 | 0.004 | 0.0002 |
+   | Same-Category Popularity | 0.171 | 0.051 | 0.077 | 0.127 |
+   | Co-visitation (Recall@50 = 0.557) | 0.494 | 0.232 | 0.294 | 0.433 |
+   | Item-KNN | 0.197 | 0.070 | 0.098 | 0.537 |
+   | Session-KNN | 0.185 | 0.085 | 0.107 | 0.280 |
+   | Item2Vec | 0.110 | 0.039 | 0.055 | 0.348 |
+   | **Two-Stage (Co-visitation + LightGBM)** | **0.502** | **0.297** | **0.344** | **0.416** |
+
+   **Test**
+
+   | Phương pháp | Recall@20 | MRR@20 | NDCG@20 |
+   |---|---:|---:|---:|
+   | Same-Category Popularity | 0.159 | 0.046 | 0.071 |
+   | Co-visitation | 0.466 | 0.215 | 0.274 |
+   | **Two-Stage** | **0.466** | **0.276** | **0.320** |
+
+   * Trên test, tầng xếp hạng **không làm tăng Recall@20** so với co-visitation; nó đẩy sản
+     phẩm đúng lên hạng cao hơn (MRR@20 0.215 → 0.276).
+   * Candidate Recall@100 trên test: 0.531. Độ trễ model: trung bình 3.4 ms, P95 4.2 ms.
+   * Sản phẩm đích chưa thấy trong train vẫn khó hơn: Recall@20 0.223 so với 0.505.
+   * Các baseline ở hai bảng trên không tự chèn sản phẩm đã xem. Khi áp cùng một luật
+     "đưa sản phẩm đã xem lên đầu" cho mọi phương pháp (test), Same-Category đạt Recall@20
+     0.391, Co-visitation 0.455, Two-Stage 0.466. Nếu loại sản phẩm đã xem khỏi gợi ý:
+     0.159, 0.223 và 0.233.
+
+   **Đóng góp của từng phần** (`05_ablation.ipynb`, cùng tập test)
+
+   | Dữ liệu | Model | Recall@20 | MRR@20 | RMSE |
+   |---|---|---:|---:|---:|
+   | Thô | Co-visitation | 0.472 | 0.215 | 0.0720 |
+   | Thô | LightGBM mặc định | 0.474 | 0.258 | 0.0703 |
+   | Thô | LightGBM tinh chỉnh | 0.475 | 0.257 | 0.0705 |
+   | Đã xử lý | Co-visitation | 0.466 | 0.215 | 0.0703 |
+   | Đã xử lý | LightGBM mặc định | 0.465 | 0.276 | 0.0673 |
+   | Đã xử lý | LightGBM tinh chỉnh | 0.466 | 0.276 | 0.0672 |
+
+   LightGBM đóng góp nhiều nhất vào MRR@20; tiền xử lý giúp thêm khi có LightGBM nhưng không
+   làm tăng Recall@20; tinh chỉnh gần như không đáng kể. "Thô" vẫn phải cắt phiên 30 phút và
+   gắn `categoryid`/`available`. RMSE tính trên xác suất đã hiệu chỉnh của 100 ứng viên, đa số
+   có nhãn 0, nên chỉ dùng để tham khảo.
 
    Cần cài các dependency trong `requirements.txt` trước khi chạy. Notebook sử dụng dữ liệu
    đã xử lý và có thể cần nhiều thời gian/bộ nhớ do thực nghiệm KNN trên toàn tập train.
@@ -172,6 +212,6 @@ tên/ảnh/giá bán thật. Vì vậy tên, hình minh hoạ và giá trên UI 
 
 Artifact `models/sloppee_ranker.joblib` được tạo cục bộ bằng lệnh huấn luyện ở trên và không
 được đẩy lên Git. Chọn “🤖 Two-Stage ML” để dùng lịch sử phiên hiện tại: tầng co-visitation
-tạo ứng viên, LightGBM xếp hạng lại, Sloppee loại sản phẩm đã xem và hiển thị điểm ranker
-trên từng thẻ. Điểm này là thứ hạng tương đối, không phải xác suất mua hàng. Các lựa chọn
+tạo ứng viên, LightGBM xếp hạng lại và hiển thị điểm ranker trên từng thẻ. **Lưu ý:** demo
+hiện vẫn loại sản phẩm đã xem khỏi danh sách, khác với cách đánh giá ở bảng kết quả trên. Điểm này là thứ hạng tương đối, không phải xác suất mua hàng. Các lựa chọn
 Baseline và Co-visitation vẫn dùng để đối chiếu.
