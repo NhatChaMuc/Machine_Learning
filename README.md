@@ -34,9 +34,10 @@ Mở **Mô hình → Thử phiên mẫu**, rồi chọn **So sánh** để xem t
 | [01 · Khảo sát](notebooks/01_eda.ipynb) | Phân tích 2.756.101 sự kiện và hành vi theo phiên. |
 | [02 · Tiền xử lý](notebooks/02_features.ipynb) | Làm sạch, cắt phiên, chia tập theo thời gian và tạo đặc trưng. |
 | [03 · Mô hình](notebooks/03_models.ipynb) | Huấn luyện, kiểm chứng hai mốc, gợi ý cho sản phẩm mới và xuất model. |
-| [04 · Đánh giá](notebooks/04_error_analysis.ipynb) | Phân tích lỗi, đo độ trễ, đối chiếu với web và [so sánh sáu cấu hình](reports/ablation.csv). |
+| [04 · Đánh giá](notebooks/04_error_analysis.ipynb) | Phân tích lỗi, đo độ trễ và đối chiếu kết quả với web. |
+| [05 · Ablation](notebooks/05_ablation.ipynb) | [So sánh sáu cấu hình](reports/ablation.csv) để đo đóng góp của tiền xử lý, LightGBM và tinh chỉnh tham số. |
 
-03 và 04 tự nạp [00 · Hàm dùng chung](notebooks/00_core.ipynb). Bước đối chiếu toàn bộ Top 20 trong 04 dùng Node.js 22 trở lên nếu có. Các bước còn lại chạy bằng Python.
+Các notebook 03, 04 và 05 tự nạp [00 · Hàm dùng chung](notebooks/00_core.ipynb). Sau 02 và 03, bạn có thể chạy 04 và 05 độc lập. Bước đối chiếu Top 20 trong 04 dùng Node.js 22 trở lên nếu có.
 
 ## Kết quả
 
