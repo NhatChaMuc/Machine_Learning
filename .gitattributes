@@ -1,0 +1,6 @@
+*.pdf binary
+*.gz binary
+*.webp binary
+*.woff2 binary
+models/*.lgb -text
+models/*.json text eol=lf

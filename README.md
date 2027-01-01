@@ -4,6 +4,8 @@
 
 ![Sloppee với danh sách gợi ý được xếp hạng bằng LightGBM](reports/figures/sloppee.webp)
 
+[Báo cáo trình chiếu 8 trang](reports/ML12_Sloppee.pdf) · [Kết quả kiểm chứng](models/benchmark.json) · [Kiểm thử trên GitHub Actions](https://github.com/NhatChaMuc/Machine_Learning/actions/workflows/verify.yml)
+
 ## Chạy demo
 
 Từ thư mục gốc của repo, dùng Python 3.12. Bản demo đã có đủ model và chỉ mục. Bạn có thể chọn một trong hai cách.
@@ -74,8 +76,9 @@ Mở các notebook từ thư mục `notebooks/`. Mỗi notebook chạy bằng **
 | [06 · Đóng gói](notebooks/06_export.ipynb) | Xuất chỉ mục nén và bảy phiên tham chiếu, không chứa thông tin nhận dạng của khách. |
 | [07 · Kiểm chứng](notebooks/07_benchmark.ipynb) | Kiểm tra hai mốc, xuất [kết quả](models/benchmark.json) và ví dụ cold-start, đối chiếu Top 20 của web và Python. |
 | [08 · Kiểm thử](notebooks/08_checks.ipynb) | Chạy độc lập với dữ liệu thô. Kiểm tra chỉ số, tệp xuất, giao diện desktop và mobile trên Chromium. |
+| [09 · Báo cáo](notebooks/09_report.ipynb) | Tạo lại [báo cáo PDF khổ ngang](reports/ML12_Sloppee.pdf) để đọc hoặc trình chiếu. |
 
-Muốn tái huấn luyện rồi đổi model trên web, chạy 02 → 03 → 06 → 07 và khởi động lại Streamlit hoặc xuất lại HTML. Chạy cả 04 và 05 để cập nhật báo cáo trước 08. Không ghép các tệp model từ các lần huấn luyện khác nhau. Khi khởi động, web kiểm tra SHA-256 và so sánh 140 vị trí tham chiếu.
+Muốn tái huấn luyện rồi đổi model trên web, chạy 02 → 03 → 06 → 07 và khởi động lại Streamlit hoặc xuất lại HTML. Chạy cả 04 và 05 để cập nhật phân tích trước 08 và 09. Không ghép các tệp model từ các lần huấn luyện khác nhau. Khi khởi động, web kiểm tra SHA-256 và so sánh 140 vị trí tham chiếu.
 
 ## Nguồn và giới hạn
 
