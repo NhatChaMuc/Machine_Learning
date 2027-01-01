@@ -26,7 +26,7 @@ def load_demo():
     for name in ("sloppee_ranker.lgb", "retrieval.json.gz", "evaluation.json"):
         content = (MODELS / name).read_bytes()
         if hashlib.sha256(content).hexdigest() != manifest["files"][name]:
-            raise ValueError(f"{name} không khớp với bản xuất của notebook 06.")
+            raise ValueError(f"{name} không khớp với bản xuất của notebook 03.")
         files[name] = content
     return {
         "manifest": manifest,
@@ -87,7 +87,7 @@ def main():
         data = st.cache_resource(show_spinner=False)(load_demo)()
     except (OSError, ValueError, KeyError) as error:
         st.error(f"Không mở được bộ mô hình. {error}")
-        st.info("Khôi phục thư mục models từ cùng bản phát hành hoặc chạy lần lượt notebook 02, 03 và 06.")
+        st.info("Khôi phục thư mục models từ cùng bản phát hành hoặc chạy lần lượt notebook 02 và 03.")
         st.stop()
     fonts, css = stylesheet()
     st.html("<style>" + fonts + """

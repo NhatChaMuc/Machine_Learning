@@ -237,7 +237,7 @@ function storefront(root, data, api) {
     } else {
       const e = cold.examples[state.example];
       body = `<h3>Sản phẩm chưa có trong train</h3>
-        <p>Sáu ví dụ từ notebook 07. Ưu tiên thuộc tính tương tự và cùng danh mục, sau đó mở rộng sang các nhánh cùng cha. Danh sách này độc lập với LightGBM.</p>
+        <p>Sáu ví dụ theo dữ liệu Retailrocket. Ưu tiên thuộc tính tương tự và cùng danh mục, sau đó mở rộng sang các nhánh cùng cha. Danh sách này độc lập với LightGBM.</p>
         <select id="example" aria-label="Mã mới">${cold.examples.map((x,i)=>`<option value="${i}" ${i===state.example?'selected':''}>Mã #${x.id} · Danh mục ${x.category} / cha ${x.parent}</option>`).join('')}</select>
         ${row(e.id,'Mã truy vấn · chưa có trong train')}
         <h3>20 sản phẩm tương tự</h3>

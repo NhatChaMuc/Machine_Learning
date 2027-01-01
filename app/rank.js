@@ -1,4 +1,4 @@
-// Inference only. 00_core and 06_export define the feature order and parity checks.
+// Inference only. 00_core and 03_models define the feature order and parity checks.
 async function unpack(encoded) {
   const bytes = Uint8Array.from(atob(encoded), c => c.charCodeAt(0));
   const raw = new Blob([bytes]).stream().pipeThrough(new DecompressionStream('gzip'));
@@ -110,7 +110,7 @@ async function engine(data) {
     const {lgb} = recommend(history);
     if (lgb.length !== top.length || lgb.some((item,i) =>
       item.id !== top[i][0] || !Number.isFinite(item.score) || Math.abs(item.score-top[i][1]) > 1e-8))
-      throw Error('Kết quả khác bản LightGBM gốc. Kiểm tra lại bản xuất từ notebook 06.');
+      throw Error('Kết quả khác bản LightGBM gốc. Kiểm tra lại bản xuất từ notebook 03.');
   }
   return {recommend, popular, rows};
 }
