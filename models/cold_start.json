@@ -1,0 +1,781 @@
+{
+  "stats": {
+    "queries": 3708,
+    "covered": 2495,
+    "snapshot_ms": 1441335327451,
+    "content": {
+      "Recall@20": 0.15480043149946063,
+      "MRR@20": 0.052866331011526234,
+      "NDCG@20": 0.0752467690638391
+    },
+    "popular": {
+      "Recall@20": 0.002696871628910464,
+      "MRR@20": 0.0004115939795551446,
+      "NDCG@20": 0.0009025529809196192
+    }
+  },
+  "examples": [
+    {
+      "id": 75,
+      "category": 1421,
+      "parent": 105,
+      "matches": [
+        {
+          "id": 18848,
+          "category": 1421,
+          "new": true,
+          "sameAttr": true
+        },
+        {
+          "id": 166770,
+          "category": 1421,
+          "new": true,
+          "sameAttr": true
+        },
+        {
+          "id": 227559,
+          "category": 1421,
+          "new": true,
+          "sameAttr": true
+        },
+        {
+          "id": 282214,
+          "category": 1421,
+          "new": true,
+          "sameAttr": true
+        },
+        {
+          "id": 134852,
+          "category": 1421,
+          "new": false,
+          "sameAttr": true
+        },
+        {
+          "id": 206006,
+          "category": 1421,
+          "new": false,
+          "sameAttr": true
+        },
+        {
+          "id": 127795,
+          "category": 1421,
+          "new": false,
+          "sameAttr": true
+        },
+        {
+          "id": 167986,
+          "category": 1421,
+          "new": false,
+          "sameAttr": true
+        },
+        {
+          "id": 253393,
+          "category": 1421,
+          "new": false,
+          "sameAttr": true
+        },
+        {
+          "id": 331008,
+          "category": 1421,
+          "new": false,
+          "sameAttr": true
+        },
+        {
+          "id": 113315,
+          "category": 1421,
+          "new": false,
+          "sameAttr": true
+        },
+        {
+          "id": 313407,
+          "category": 1421,
+          "new": false,
+          "sameAttr": true
+        },
+        {
+          "id": 430580,
+          "category": 1421,
+          "new": false,
+          "sameAttr": true
+        },
+        {
+          "id": 39253,
+          "category": 1421,
+          "new": false,
+          "sameAttr": true
+        },
+        {
+          "id": 79548,
+          "category": 1421,
+          "new": false,
+          "sameAttr": true
+        },
+        {
+          "id": 459894,
+          "category": 1421,
+          "new": false,
+          "sameAttr": true
+        },
+        {
+          "id": 441265,
+          "category": 1421,
+          "new": false,
+          "sameAttr": true
+        },
+        {
+          "id": 298879,
+          "category": 1421,
+          "new": false,
+          "sameAttr": true
+        },
+        {
+          "id": 450236,
+          "category": 1421,
+          "new": false,
+          "sameAttr": true
+        },
+        {
+          "id": 380101,
+          "category": 1421,
+          "new": false,
+          "sameAttr": true
+        }
+      ]
+    },
+    {
+      "id": 79,
+      "category": 1387,
+      "parent": 933,
+      "matches": [
+        {
+          "id": 159315,
+          "category": 1387,
+          "new": true,
+          "sameAttr": true
+        },
+        {
+          "id": 184639,
+          "category": 1387,
+          "new": true,
+          "sameAttr": true
+        },
+        {
+          "id": 283440,
+          "category": 1387,
+          "new": true,
+          "sameAttr": true
+        },
+        {
+          "id": 251067,
+          "category": 1387,
+          "new": false,
+          "sameAttr": true
+        },
+        {
+          "id": 114493,
+          "category": 1387,
+          "new": false,
+          "sameAttr": true
+        },
+        {
+          "id": 41153,
+          "category": 1387,
+          "new": false,
+          "sameAttr": true
+        },
+        {
+          "id": 51226,
+          "category": 1387,
+          "new": true,
+          "sameAttr": true
+        },
+        {
+          "id": 250050,
+          "category": 1387,
+          "new": false,
+          "sameAttr": true
+        },
+        {
+          "id": 127033,
+          "category": 1387,
+          "new": false,
+          "sameAttr": true
+        },
+        {
+          "id": 121157,
+          "category": 1387,
+          "new": false,
+          "sameAttr": true
+        },
+        {
+          "id": 139637,
+          "category": 1387,
+          "new": false,
+          "sameAttr": true
+        },
+        {
+          "id": 432465,
+          "category": 1387,
+          "new": false,
+          "sameAttr": true
+        },
+        {
+          "id": 438584,
+          "category": 1387,
+          "new": false,
+          "sameAttr": true
+        },
+        {
+          "id": 375207,
+          "category": 1387,
+          "new": false,
+          "sameAttr": true
+        },
+        {
+          "id": 402005,
+          "category": 1387,
+          "new": false,
+          "sameAttr": true
+        },
+        {
+          "id": 383150,
+          "category": 1387,
+          "new": false,
+          "sameAttr": true
+        },
+        {
+          "id": 240443,
+          "category": 1387,
+          "new": false,
+          "sameAttr": true
+        },
+        {
+          "id": 438626,
+          "category": 1387,
+          "new": false,
+          "sameAttr": true
+        },
+        {
+          "id": 129594,
+          "category": 1387,
+          "new": false,
+          "sameAttr": true
+        },
+        {
+          "id": 213153,
+          "category": 1387,
+          "new": false,
+          "sameAttr": true
+        }
+      ]
+    },
+    {
+      "id": 96,
+      "category": 769,
+      "parent": 587,
+      "matches": [
+        {
+          "id": 110216,
+          "category": 769,
+          "new": false,
+          "sameAttr": true
+        },
+        {
+          "id": 165488,
+          "category": 769,
+          "new": false,
+          "sameAttr": true
+        },
+        {
+          "id": 104339,
+          "category": 769,
+          "new": true,
+          "sameAttr": true
+        },
+        {
+          "id": 400640,
+          "category": 769,
+          "new": true,
+          "sameAttr": true
+        },
+        {
+          "id": 23783,
+          "category": 769,
+          "new": false,
+          "sameAttr": true
+        },
+        {
+          "id": 35148,
+          "category": 769,
+          "new": true,
+          "sameAttr": true
+        },
+        {
+          "id": 388275,
+          "category": 769,
+          "new": false,
+          "sameAttr": true
+        },
+        {
+          "id": 220320,
+          "category": 769,
+          "new": false,
+          "sameAttr": true
+        },
+        {
+          "id": 385002,
+          "category": 769,
+          "new": true,
+          "sameAttr": true
+        },
+        {
+          "id": 387609,
+          "category": 769,
+          "new": false,
+          "sameAttr": true
+        },
+        {
+          "id": 178955,
+          "category": 769,
+          "new": false,
+          "sameAttr": true
+        },
+        {
+          "id": 455516,
+          "category": 769,
+          "new": false,
+          "sameAttr": true
+        },
+        {
+          "id": 153680,
+          "category": 769,
+          "new": false,
+          "sameAttr": true
+        },
+        {
+          "id": 62875,
+          "category": 769,
+          "new": false,
+          "sameAttr": true
+        },
+        {
+          "id": 133087,
+          "category": 769,
+          "new": false,
+          "sameAttr": true
+        },
+        {
+          "id": 465285,
+          "category": 769,
+          "new": false,
+          "sameAttr": true
+        },
+        {
+          "id": 465960,
+          "category": 769,
+          "new": false,
+          "sameAttr": true
+        },
+        {
+          "id": 306562,
+          "category": 769,
+          "new": false,
+          "sameAttr": true
+        },
+        {
+          "id": 5719,
+          "category": 769,
+          "new": false,
+          "sameAttr": true
+        },
+        {
+          "id": 180101,
+          "category": 769,
+          "new": false,
+          "sameAttr": true
+        }
+      ]
+    },
+    {
+      "id": 101,
+      "category": 1255,
+      "parent": 587,
+      "matches": [
+        {
+          "id": 380957,
+          "category": 1255,
+          "new": false,
+          "sameAttr": true
+        },
+        {
+          "id": 48446,
+          "category": 1255,
+          "new": true,
+          "sameAttr": true
+        },
+        {
+          "id": 391984,
+          "category": 1255,
+          "new": true,
+          "sameAttr": true
+        },
+        {
+          "id": 434260,
+          "category": 1255,
+          "new": true,
+          "sameAttr": true
+        },
+        {
+          "id": 150923,
+          "category": 1255,
+          "new": false,
+          "sameAttr": true
+        },
+        {
+          "id": 26432,
+          "category": 1255,
+          "new": true,
+          "sameAttr": true
+        },
+        {
+          "id": 211610,
+          "category": 1255,
+          "new": false,
+          "sameAttr": true
+        },
+        {
+          "id": 89581,
+          "category": 1255,
+          "new": false,
+          "sameAttr": true
+        },
+        {
+          "id": 111847,
+          "category": 1255,
+          "new": false,
+          "sameAttr": true
+        },
+        {
+          "id": 377498,
+          "category": 1255,
+          "new": false,
+          "sameAttr": true
+        },
+        {
+          "id": 201017,
+          "category": 1255,
+          "new": false,
+          "sameAttr": true
+        },
+        {
+          "id": 335144,
+          "category": 1255,
+          "new": false,
+          "sameAttr": true
+        },
+        {
+          "id": 459698,
+          "category": 1255,
+          "new": false,
+          "sameAttr": true
+        },
+        {
+          "id": 16986,
+          "category": 1255,
+          "new": false,
+          "sameAttr": true
+        },
+        {
+          "id": 431023,
+          "category": 1255,
+          "new": false,
+          "sameAttr": true
+        },
+        {
+          "id": 425404,
+          "category": 1255,
+          "new": false,
+          "sameAttr": true
+        },
+        {
+          "id": 50023,
+          "category": 1255,
+          "new": false,
+          "sameAttr": true
+        },
+        {
+          "id": 42936,
+          "category": 1255,
+          "new": false,
+          "sameAttr": true
+        },
+        {
+          "id": 165601,
+          "category": 1255,
+          "new": false,
+          "sameAttr": true
+        },
+        {
+          "id": 276994,
+          "category": 1255,
+          "new": false,
+          "sameAttr": true
+        }
+      ]
+    },
+    {
+      "id": 297,
+      "category": 342,
+      "parent": 500,
+      "matches": [
+        {
+          "id": 165358,
+          "category": 342,
+          "new": false,
+          "sameAttr": true
+        },
+        {
+          "id": 241770,
+          "category": 342,
+          "new": false,
+          "sameAttr": true
+        },
+        {
+          "id": 116493,
+          "category": 342,
+          "new": false,
+          "sameAttr": true
+        },
+        {
+          "id": 106075,
+          "category": 342,
+          "new": false,
+          "sameAttr": true
+        },
+        {
+          "id": 214654,
+          "category": 342,
+          "new": false,
+          "sameAttr": true
+        },
+        {
+          "id": 44805,
+          "category": 342,
+          "new": false,
+          "sameAttr": true
+        },
+        {
+          "id": 434091,
+          "category": 342,
+          "new": false,
+          "sameAttr": true
+        },
+        {
+          "id": 101558,
+          "category": 342,
+          "new": false,
+          "sameAttr": true
+        },
+        {
+          "id": 172935,
+          "category": 342,
+          "new": false,
+          "sameAttr": true
+        },
+        {
+          "id": 106447,
+          "category": 342,
+          "new": false,
+          "sameAttr": true
+        },
+        {
+          "id": 140966,
+          "category": 342,
+          "new": false,
+          "sameAttr": true
+        },
+        {
+          "id": 291014,
+          "category": 342,
+          "new": false,
+          "sameAttr": true
+        },
+        {
+          "id": 11989,
+          "category": 342,
+          "new": false,
+          "sameAttr": true
+        },
+        {
+          "id": 203233,
+          "category": 342,
+          "new": false,
+          "sameAttr": true
+        },
+        {
+          "id": 461311,
+          "category": 342,
+          "new": false,
+          "sameAttr": true
+        },
+        {
+          "id": 433513,
+          "category": 342,
+          "new": true,
+          "sameAttr": true
+        },
+        {
+          "id": 417079,
+          "category": 342,
+          "new": false,
+          "sameAttr": true
+        },
+        {
+          "id": 331081,
+          "category": 342,
+          "new": true,
+          "sameAttr": true
+        },
+        {
+          "id": 233736,
+          "category": 342,
+          "new": true,
+          "sameAttr": true
+        },
+        {
+          "id": 183075,
+          "category": 342,
+          "new": true,
+          "sameAttr": true
+        }
+      ]
+    },
+    {
+      "id": 301,
+      "category": 1378,
+      "parent": 322,
+      "matches": [
+        {
+          "id": 196251,
+          "category": 1378,
+          "new": false,
+          "sameAttr": false
+        },
+        {
+          "id": 411858,
+          "category": 1378,
+          "new": false,
+          "sameAttr": false
+        },
+        {
+          "id": 134839,
+          "category": 1378,
+          "new": false,
+          "sameAttr": false
+        },
+        {
+          "id": 371790,
+          "category": 1378,
+          "new": false,
+          "sameAttr": false
+        },
+        {
+          "id": 251954,
+          "category": 1378,
+          "new": false,
+          "sameAttr": false
+        },
+        {
+          "id": 445285,
+          "category": 1378,
+          "new": true,
+          "sameAttr": false
+        },
+        {
+          "id": 337489,
+          "category": 1378,
+          "new": false,
+          "sameAttr": false
+        },
+        {
+          "id": 8919,
+          "category": 1378,
+          "new": false,
+          "sameAttr": false
+        },
+        {
+          "id": 26169,
+          "category": 1378,
+          "new": false,
+          "sameAttr": false
+        },
+        {
+          "id": 232570,
+          "category": 1378,
+          "new": false,
+          "sameAttr": false
+        },
+        {
+          "id": 421787,
+          "category": 1378,
+          "new": false,
+          "sameAttr": false
+        },
+        {
+          "id": 246725,
+          "category": 1378,
+          "new": false,
+          "sameAttr": false
+        },
+        {
+          "id": 153437,
+          "category": 1378,
+          "new": false,
+          "sameAttr": false
+        },
+        {
+          "id": 50737,
+          "category": 1378,
+          "new": false,
+          "sameAttr": false
+        },
+        {
+          "id": 334404,
+          "category": 1378,
+          "new": false,
+          "sameAttr": false
+        },
+        {
+          "id": 152331,
+          "category": 1378,
+          "new": false,
+          "sameAttr": false
+        },
+        {
+          "id": 261563,
+          "category": 1378,
+          "new": false,
+          "sameAttr": false
+        },
+        {
+          "id": 222815,
+          "category": 1378,
+          "new": false,
+          "sameAttr": false
+        },
+        {
+          "id": 355477,
+          "category": 1378,
+          "new": false,
+          "sameAttr": false
+        },
+        {
+          "id": 393549,
+          "category": 1378,
+          "new": false,
+          "sameAttr": false
+        }
+      ]
+    }
+  ]
+}
